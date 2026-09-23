@@ -1,6 +1,7 @@
 //============================================================================
 // Akea Battle Camera
 //----------------------------------------------------------------------------
+// 04/08/21 | Version: 1.1.1 | Added Smooth Mode parameter
 // 07/07/21 | Version: 1.1.0 | Various improvements and fixes
 // 11/09/20 | Version: 1.0.5 | Fixed smooth exponent issue
 // 04/09/20 | Version: 1.0.4 | Fixed camera offset
@@ -14,7 +15,7 @@
 
 /*:
  * @target MZ
- * @plugindesc [v1.1.0] Akea Battle Camera
+ * @plugindesc [v1.1.1] Akea Battle Camera
  * @author Gabe (Gabriel Nascimento)
  * @url http://patreon.com/gabriel_nfd
  * @base AkeaAnimatedBattleSystem
@@ -198,6 +199,12 @@
  * @desc Set true if you want the camera reset at the end of the actions.
  * @type boolean
  * @default false
+ * 
+ * @param bitmapSmoothMode
+ * @text Bitmap Smooth Mode
+ * @desc Set false if you want to use the Nearest Neighbor on the bitmap scale mode. Is Linear when true.
+ * @type boolean
+ * @default false
  */
 
 /*~struct~defaultFocus:
@@ -233,7 +240,7 @@
 
 var Akea = Akea || {};
 Akea.BattleCamera = Akea.BattleCamera || {};
-Akea.BattleCamera.VERSION = [1, 0, 5];
+Akea.BattleCamera.VERSION = [1, 1, 1];
 
 if (!Akea.BattleSystem) throw new Error("Akea Battle Camera plugin needs the Akea Animated Battle System base.");
 if (Akea.BattleSystem.VERSION < [1, 1, 0]) throw new Error("Akea Battle Camera plugin only works with versions 1.1.0 or higher of the Akea Animated Battle System.");
@@ -257,7 +264,19 @@ if (Akea.BattleSystem.VERSION < [1, 1, 0]) throw new Error("Akea Battle Camera p
         zoom: parseFloat(JSON.parse(Akea.params.defaultEnemy).zoom),
         duration: parseInt(JSON.parse(Akea.params.defaultEnemy).duration)
     };
-    Akea.BattleCamera.resetCameraActionEnd = JSON.parse(Akea.params.resetCameraActionEnd);
+    Akea.BattleCamera.resetCameraActionEnd = Akea.params.resetCameraActionEnd == "true";
+    Akea.BattleCamera.bitmapSmoothMode = Akea.params.bitmapSmoothMode == "true";
+
+    //-----------------------------------------------------------------------------
+    // Bitmap
+    //
+    // The basic object that represents an image.
+
+    const _Bitmap_initialize = Bitmap.prototype.initialize;
+    Bitmap.prototype.initialize = function() {
+        _Bitmap_initialize.call(this, ...arguments);
+        this._smooth = Akea.BattleCamera.bitmapSmoothMode;
+    };
 
     //-----------------------------------------------------------------------------
     // SceneManager
